@@ -1,4 +1,5 @@
 from datetime import datetime
+import requests
 
 
 def generate_log(data):
@@ -7,39 +8,25 @@ def generate_log(data):
 
     filename = f"log_{datetime.now().strftime('%Y%m%d')}.txt"
 
-    with open(filename, "w", encoding="utf-8") as file:
+    with open(filename, "w") as file:
         for entry in data:
             file.write(f"{entry}\n")
 
     print(f"Log written to {filename}")
-
     return filename
 
 
 def fetch_data():
-    import requests
+    response = requests.get("https://jsonplaceholder.typicode.com/posts/1")
 
-    try:
-        response = requests.get(
-            "https://jsonplaceholder.typicode.com/posts/1",
-            timeout=10
-        )
-
-        if response.status_code == 200:
-            return response.json()
-
-    except requests.RequestException as error:
-        print(f"Could not fetch post: {error}")
+    if response.status_code == 200:
+        return response.json()
 
     return {}
 
 
 if __name__ == "__main__":
-    log_data = [
-        "User logged in",
-        "User updated profile",
-        "Report exported"
-    ]
+    log_data = ["User logged in", "User updated profile", "Report exported"]
 
     generate_log(log_data)
 
